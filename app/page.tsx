@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, Share2 } from "lucide-react";
+import { Download, Share2, Trash2 } from "lucide-react";
 import ReportSheet from "../components/ReportSheet";
 import ControlPanel from "../components/ControlPanel";
 import { RADARS, blankReport, sampleReport } from "../lib/data";
@@ -103,6 +103,13 @@ export default function Page() {
 
   const patch = (p: Partial<Report>) => setReport((r) => ({ ...r, ...p }));
   const base = fileBase(report.name, report.reportDate);
+  const radarsOn = report.showRadars !== false;
+
+  function clearAll() {
+    if (!window.confirm("Clear everything on this report? This can't be undone.")) return;
+    setReport({ ...blankReport(), reportDate: todayISO(), showRadars: radarsOn });
+    setMsg("");
+  }
 
   async function suggest() {
     setSuggesting(true);
@@ -167,9 +174,14 @@ export default function Page() {
           <button type="button" className={"btn" + (theme === "light" ? " on" : "")} onClick={() => setTheme("light")}>White</button>
         </div>
         <div className="seg">
+          <span>Radar charts</span>
+          <button type="button" className={"btn" + (radarsOn ? " on" : "")} onClick={() => patch({ showRadars: true })}>Show radars</button>
+          <button type="button" className={"btn" + (!radarsOn ? " on" : "")} onClick={() => patch({ showRadars: false })}>Hide radars</button>
+        </div>
+        <div className="seg">
           <button type="button" className="btn primary" onClick={() => setShowExport(!showExport)}><Download size={13} /> Download / share</button>
-          <button type="button" className="btn" onClick={() => { if (window.confirm("Start a blank report? This clears the current one.")) setReport({ ...blankReport(), reportDate: todayISO() }); }}>New blank</button>
-          <button type="button" className="btn" onClick={() => { if (window.confirm("Load the Lionel Messi example? This replaces the current report.")) setReport({ ...sampleReport(), reportDate: todayISO() }); }}>Load example</button>
+          <button type="button" className="btn" onClick={clearAll}><Trash2 size={13} /> Clear report</button>
+          <button type="button" className="btn" onClick={() => { if (window.confirm("Load the Lionel Messi example? This replaces the current report.")) setReport({ ...sampleReport(), reportDate: todayISO(), showRadars: radarsOn }); }}>Load example</button>
         </div>
       </div>
 
