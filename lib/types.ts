@@ -40,4 +40,5 @@ export interface Report {
   ratings: Record<string, string[]>;
   pitchIn: PitchState;
   pitchOut: PitchState;
+  showRadars: boolean;
 }
