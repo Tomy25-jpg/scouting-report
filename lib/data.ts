@@ -39,6 +39,11 @@ export const PALETTE: Record<Theme, Record<string, string>> = {
   dark: { blue: "#7F9DFF", orange: "#F29A4B", green: "#4FCB9F", purple: "#C79BFF" }
 };
 
+export const COLORS: Record<Theme, Record<string, string>> = {
+  dark: { surface2: "#141414", surface0: "#1e1e1e", neutral: "#2a2a2a", border: "rgba(255,255,255,0.14)", borderStrong: "rgba(255,255,255,0.28)", text: "#f1f1f1", textMuted: "#808080", accent: "#4C93E8" },
+  light: { surface2: "#ffffff", surface0: "#f7f7f5", neutral: "#ececec", border: "rgba(0,0,0,0.16)", borderStrong: "rgba(0,0,0,0.32)", text: "#1a1a1a", textMuted: "#8a8a8a", accent: "#2F7BD6" }
+};
+
 export const CURRENCIES: Record<string, string> = {
   USD: "$", EUR: "\u20AC", GBP: "\u00A3", AUD: "A$", CAD: "C$", NZD: "NZ$",
   CHF: "CHF ", SEK: "SEK ", NOK: "NOK ", DKK: "DKK ", JPY: "\u00A5", BRL: "R$", MXN: "MX$"
