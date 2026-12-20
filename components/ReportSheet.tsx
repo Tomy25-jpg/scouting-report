@@ -27,6 +27,7 @@ function band(v: number | null): string {
 
 const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet({ report, mode, theme, onChange, onSuggest, suggesting }, ref) {
   const edit = mode === "edit";
+  const showRadars = report.showRadars !== false;
   const set = (patch: Partial<Report>) => { if (onChange) onChange(patch); };
 
   const q = quarterOf(report.dob);
@@ -56,7 +57,7 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
     return (
       <div className="box pitchbox">
         <div className="cap sm">{title}</div>
-        <Pitch formation={p.formation} marks={marks} label={title + " formation"} onToggle={edit ? (i) => toggleMark(key, i) : undefined} />
+        <Pitch formation={p.formation} marks={marks} label={title + " formation"} theme={theme} onToggle={edit ? (i) => toggleMark(key, i) : undefined} />
         {edit ? (
           <select className="fm" value={p.formation} onChange={(e) => setFormation(key, e.target.value)} aria-label={title + " formation"}>
             {Object.keys(FORMATIONS).map((f) => <option key={f} value={f}>{f}</option>)}
@@ -81,7 +82,7 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
         aria-label={`${name} foot: ${LEVELS[level].name}`}
         onKeyDown={edit ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bump(); } } : undefined}
       >
-        <FootIcon color={LEVELS[level].color} mirror={side === "R"} />
+        <FootIcon color={LEVELS[level].color} mirror={side === "R"} theme={theme} />
         <div className="fl1">{name}</div>
         <div className="fl2">{LEVELS[level].name}</div>
       </div>
@@ -89,7 +90,7 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
   };
 
   return (
-    <div ref={ref} className={"sheet " + theme}>
+    <div ref={ref} className={"sheet " + theme + (showRadars ? "" : " no-radars")}>
       <div className="s-head">
         <div className="s-title">Scouting report</div>
         <div className="s-meta">Scout: <b>{report.scout || "-"}</b> &nbsp;|&nbsp; Report date: {fmtDate(report.reportDate)}</div>
@@ -148,7 +149,7 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
             <span className="ico"><Calendar size={13} /></span>
             <span className="lab">Date of birth:</span>
             <span>{report.dob ? `${fmtDate(report.dob)} (${ageText(report.dob, report.reportDate)})` : "-"}</span>
-            {q >= 0 ? <span className="qbadge" title={`Born in Q${q + 1} (${QNAMES[q]})`}><QuarterBar q={q} /><span>Q{q + 1}</span></span> : null}
+            {q >= 0 ? <span className="qbadge" title={`Born in Q${q + 1} (${QNAMES[q]})`}><QuarterBar q={q} theme={theme} /><span>Q{q + 1}</span></span> : null}
           </div>
           <div className="irow">
             <span className="ico"><FileText size={13} /></span>
@@ -207,16 +208,19 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
 
       <div className="divider"><span>Scout assessment</span><span className="rule" /></div>
 
-      <div className="rhead"><b>Attribute ratings</b><span>Scale 0 to 10: 0 = lowest club competition level, 10 = highest</span></div>
-
-      <div className="radars">
-        {RADARS.map((cfg) => (
-          <div key={cfg.id} className="box rbox">
-            <div className="cap tight">{RADAR_ICONS[cfg.id]}{cfg.short}</div>
-            <Radar cfg={cfg} values={report.ratings[cfg.id] || []} theme={theme} />
+      {showRadars ? (
+        <>
+          <div className="rhead"><b>Attribute ratings</b><span>Scale 0 to 10: 0 = lowest club competition level, 10 = highest</span></div>
+          <div className="radars">
+            {RADARS.map((cfg) => (
+              <div key={cfg.id} className="box rbox">
+                <div className="cap tight">{RADAR_ICONS[cfg.id]}{cfg.short}</div>
+                <Radar cfg={cfg} values={report.ratings[cfg.id] || []} theme={theme} />
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </>
+      ) : null}
 
       <div className="notes">
         <NoteBox icon={<Target size={11} />} label="Technical" value={report.technical} onChange={(v) => set({ technical: v })} edit={edit} />
