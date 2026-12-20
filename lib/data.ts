@@ -131,7 +131,7 @@ export function blankReport(): Report {
     name: "", photo: "", nationality: "", team: "", teamLogo: "", league: "", leagueLogo: "",
     dob: "", reportDate: "", contractExpiry: "", salaryMin: "", salaryMax: "", currency: "USD", interval: "year",
     scout: "", tmUrl: "", videoUrl: "", grade: "C", gradeNote: "", profile: "", modelRating: "", modelSimilarity: "",
-    footL: 2, footR: 2, technical: "", tactical: "", social: "", physical: "", pros: "", cons: "",
+    showRadars: true, footL: 2, footR: 2, technical: "", tactical: "", social: "", physical: "", pros: "", cons: "",
     ratings: emptyRatings(),
     pitchIn: { formation: "4-3-3", marks: {} },
     pitchOut: { formation: "4-4-2", marks: {} }
@@ -141,6 +141,7 @@ export function blankReport(): Report {
 export function sampleReport(): Report {
   return {
     name: "Lionel Messi",
+    showRadars: true,
     photo: "https://images.fotmob.com/image_resources/playerimages/30981.png",
     nationality: "Argentina",
     team: "Inter Miami",
