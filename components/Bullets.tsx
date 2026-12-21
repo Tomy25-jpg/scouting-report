@@ -1,15 +1,42 @@
 "use client";
 
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { ChangeEvent, KeyboardEvent, ReactNode, RefObject } from "react";
 import { bulletLines, lineStart, normalizeBullets, toggleBullet } from "../lib/utils";
+
+const MIN_FONT = 6;
+
+// Shrinks the text a quarter of a pixel at a time until it fits its box, so long notes never spill out.
+function fitText(el: HTMLElement) {
+  el.style.fontSize = "";
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollHeight > el.clientHeight + 1 && size > MIN_FONT) {
+    size -= 0.25;
+    el.style.fontSize = size + "px";
+  }
+}
 
 interface TextProps { value: string; onChange: (v: string) => void; edit: boolean; label: string; taRef?: RefObject<HTMLTextAreaElement | null>; }
 
 export function BulletText({ value, onChange, edit, label, taRef }: TextProps) {
+  const own = useRef<HTMLTextAreaElement>(null);
+  const areaRef = taRef || own;
+  const divRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el: HTMLElement | null = edit ? areaRef.current : divRef.current;
+    if (!el) return;
+    const run = () => fitText(el);
+    run();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(run);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [value, edit]);
+
   if (!edit) {
     return (
-      <div className="rend">
+      <div className="rend" ref={divRef}>
         {bulletLines(value).map((l, i) =>
           l.bullet ? (
             <div className="bl" key={i}><span className="bd">{"\u2022"}</span><span>{l.text}</span></div>
@@ -54,7 +81,7 @@ export function BulletText({ value, onChange, edit, label, taRef }: TextProps) {
     requestAnimationFrame(() => t.setSelectionRange(caret, caret));
   }
 
-  return <textarea ref={taRef} className="ta" value={value} onChange={handleChange} onKeyDown={handleKey} aria-label={label} placeholder={label} />;
+  return <textarea ref={areaRef} className="ta" value={value} onChange={handleChange} onKeyDown={handleKey} aria-label={label} placeholder={label} />;
 }
 
 interface NoteProps { icon: ReactNode; label: string; value: string; onChange: (v: string) => void; edit: boolean; }
