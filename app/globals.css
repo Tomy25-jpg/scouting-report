@@ -158,3 +158,17 @@ select.grade { cursor: pointer; display: block; line-height: 24px; }
 .sheet.no-radars .notes { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
 .note { overflow: hidden; }
 .pc, .pc-body, .pc-half { overflow: hidden; }
+
+
+/* ---------- fixed section heights so the page can never run past A4 ---------- */
+.irow { padding: 2px 0; }
+.ico { height: 14px; }
+.ico img { width: 14px; height: 14px; }
+.sheet > * { flex-shrink: 0; }
+.sheet .info { flex: 0 0 148px; overflow: hidden; }
+.sheet .notes { flex: 1 1 0; min-height: 0; overflow: hidden; grid-template-rows: minmax(0, 1fr); }
+.sheet.no-radars .notes { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.sheet .note { min-height: 0; overflow: hidden; }
+.sheet .bottom { flex: 0 0 208px; min-height: 0; overflow: hidden; }
+.sheet.no-radars .bottom { flex: 0 0 268px; }
+.note-msg.warn { border-color: #c0392b; color: #9b2c20; background: #fdf0ee; }
