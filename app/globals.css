@@ -172,3 +172,7 @@ select.grade { cursor: pointer; display: block; line-height: 24px; }
 .sheet .bottom { flex: 0 0 208px; min-height: 0; overflow: hidden; }
 .sheet.no-radars .bottom { flex: 0 0 268px; }
 .note-msg.warn { border-color: #c0392b; color: #9b2c20; background: #fdf0ee; }
+
+
+/* ---------- auto-fitting text boxes never scroll ---------- */
+.ta { overflow: hidden; }
