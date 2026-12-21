@@ -217,6 +217,7 @@ export default function Page() {
         </div>
       ) : null}
 
+      {clipped ? <div className="note-msg warn">Part of the report doesn't fit on the A4 page and would be cut off when printed. Shorten the longest notes, or hide the radar charts.</div> : null}
       {msg ? <div className="note-msg">{msg}</div> : null}
 
       {mode === "edit" ? <ControlPanel report={report} onChange={patch} /> : null}
