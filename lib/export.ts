@@ -12,9 +12,52 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+function readAsDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(new Error("read failed"));
+    r.readAsDataURL(blob);
+  });
+}
+
+// The download tool treats every "/api/img?u=..." link as the same picture, so every logo became the
+// player photo. Turning each image into its own data link first avoids that. Returns a function that undoes it.
+async function inlineImages(node: HTMLElement): Promise<() => void> {
+  const imgs = Array.from(node.querySelectorAll("img"));
+  const undo: (() => void)[] = [];
+  await Promise.all(
+    imgs.map(async (img) => {
+      const src = img.getAttribute("src") || "";
+      if (!src || src.startsWith("data:")) return;
+      try {
+        const res = await fetch(src);
+        if (!res.ok) return;
+        const data = await readAsDataUrl(await res.blob());
+        img.setAttribute("src", data);
+        undo.push(() => img.setAttribute("src", src));
+        try {
+          await img.decode();
+        } catch {
+          // the image still draws without this
+        }
+      } catch {
+        // leave this image as it is
+      }
+    })
+  );
+  return () => undo.forEach((f) => f());
+}
+
 export async function buildFile(node: HTMLElement, kind: FileKind, layout: Layout, bg: string, filename: string): Promise<File> {
   const { toPng } = await import("html-to-image");
-  const dataUrl = await toPng(node, { pixelRatio: 3, cacheBust: true, backgroundColor: bg, skipFonts: true, width: W, height: H });
+  const undo = await inlineImages(node);
+  let dataUrl = "";
+  try {
+    dataUrl = await toPng(node, { pixelRatio: 3, backgroundColor: bg, skipFonts: true, width: W, height: H });
+  } finally {
+    undo();
+  }
   const img = await loadImage(dataUrl);
 
   const portrait = layout === "portrait";
