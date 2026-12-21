@@ -33,7 +33,7 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
   const q = quarterOf(report.dob);
   const tmOk = validUrl(report.tmUrl);
   const vidOk = validUrl(report.videoUrl);
-  const flag = flagUrl(report.nationality);
+  const flag = report.flagImage || flagUrl(report.nationality);  
   const rate = toNum(report.modelRating);
   const sim = toNum(report.modelSimilarity);
 
