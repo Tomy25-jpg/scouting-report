@@ -68,7 +68,6 @@ export default function Page() {
   const [suggesting, setSuggesting] = useState<boolean>(false);
   const [msg, setMsg] = useState<string>("");
   const [scale, setScale] = useState<number>(1);
-  const [clipped, setClipped] = useState<boolean>(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const exportRef = useRef<HTMLDivElement>(null);
 
@@ -101,16 +100,6 @@ export default function Page() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      const root = exportRef.current;
-      if (!root) return;
-      const parts = Array.from(root.querySelectorAll<HTMLElement>(".info, .bottom, .notes, .radars, .strip, .rend"));
-      setClipped(parts.some((el) => el.scrollHeight > el.clientHeight + 2));
-    }, 400);
-    return () => clearTimeout(t);
-  }, [report, theme]);
   
   const patch = (p: Partial<Report>) => setReport((r) => ({ ...r, ...p }));
   const base = fileBase(report.name, report.reportDate);
@@ -217,7 +206,6 @@ export default function Page() {
         </div>
       ) : null}
 
-      {clipped ? <div className="note-msg warn">Part of the report doesn't fit on the A4 page and would be cut off when printed. Shorten the longest notes, or hide the radar charts.</div> : null}
       {msg ? <div className="note-msg">{msg}</div> : null}
 
       {mode === "edit" ? <ControlPanel report={report} onChange={patch} /> : null}
