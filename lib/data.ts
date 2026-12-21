@@ -128,7 +128,7 @@ function sampleRatings(): Record<string, string[]> {
 
 export function blankReport(): Report {
   return {
-    name: "", photo: "", nationality: "", team: "", teamLogo: "", league: "", leagueLogo: "",
+    name: "", photo: "", nationality: "", flagImage: "", team: "", teamLogo: "", league: "", leagueLogo: "",
     dob: "", reportDate: "", contractExpiry: "", salaryMin: "", salaryMax: "", currency: "USD", interval: "year",
     scout: "", tmUrl: "", videoUrl: "", grade: "C", gradeNote: "", profile: "", modelRating: "", modelSimilarity: "",
     showRadars: true, footL: 2, footR: 2, technical: "", tactical: "", social: "", physical: "", pros: "", cons: "",
@@ -144,6 +144,7 @@ export function sampleReport(): Report {
     showRadars: true,
     photo: "https://images.fotmob.com/image_resources/playerimages/30981.png",
     nationality: "Argentina",
+    flagImage: "",
     team: "Inter Miami",
     teamLogo: "https://thumb.wikimedia.org/wikipedia/en/thumb/5/5c/Inter_Miami_CF_logo.svg/1280px-Inter_Miami_CF_logo.svg.png",
     league: "MLS",
