@@ -68,6 +68,7 @@ export default function Page() {
   const [suggesting, setSuggesting] = useState<boolean>(false);
   const [msg, setMsg] = useState<string>("");
   const [scale, setScale] = useState<number>(1);
+  const [clipped, setClipped] = useState<boolean>(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const exportRef = useRef<HTMLDivElement>(null);
 
@@ -101,6 +102,16 @@ export default function Page() {
     return () => ro.disconnect();
   }, []);
 
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const root = exportRef.current;
+      if (!root) return;
+      const parts = Array.from(root.querySelectorAll<HTMLElement>(".info, .bottom, .notes, .radars, .strip, .rend"));
+      setClipped(parts.some((el) => el.scrollHeight > el.clientHeight + 2));
+    }, 400);
+    return () => clearTimeout(t);
+  }, [report, theme]);
+  
   const patch = (p: Partial<Report>) => setReport((r) => ({ ...r, ...p }));
   const base = fileBase(report.name, report.reportDate);
   const radarsOn = report.showRadars !== false;
