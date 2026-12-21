@@ -1,16 +1,7 @@
 import type { FileKind, Layout } from "./types";
 
-const W = 560;
-const H = 792;
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("image load failed"));
-    img.src = src;
-  });
-}
+const PW = 560;
+const PH = 792;
 
 function readAsDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -50,6 +41,10 @@ async function inlineImages(node: HTMLElement): Promise<() => void> {
 }
 
 export async function buildFile(node: HTMLElement, kind: FileKind, layout: Layout, bg: string, filename: string): Promise<File> {
+  const portrait = layout === "portrait";
+  const W = portrait ? PW : PH;
+  const H = portrait ? PH : PW;
+
   const { toPng } = await import("html-to-image");
   const undo = await inlineImages(node);
   let dataUrl = "";
@@ -58,23 +53,9 @@ export async function buildFile(node: HTMLElement, kind: FileKind, layout: Layou
   } finally {
     undo();
   }
-  const img = await loadImage(dataUrl);
-
-  const portrait = layout === "portrait";
-  const pw = portrait ? img.width : Math.round((img.height * 297) / 210);
-  const ph = img.height;
-  const canvas = document.createElement("canvas");
-  canvas.width = pw;
-  canvas.height = ph;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("canvas unavailable");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, pw, ph);
-  ctx.drawImage(img, Math.round((pw - img.width) / 2), 0);
 
   if (kind === "png") {
-    const blob = await new Promise<Blob | null>((res) => canvas.toBlob((b) => res(b), "image/png"));
-    if (!blob) throw new Error("png failed");
+    const blob = await (await fetch(dataUrl)).blob();
     return new File([blob], filename, { type: "image/png" });
   }
 
@@ -82,18 +63,17 @@ export async function buildFile(node: HTMLElement, kind: FileKind, layout: Layou
   const doc = new jsPDF({ orientation: portrait ? "portrait" : "landscape", unit: "mm", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
-  doc.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, pageW, pageH);
+  doc.addImage(dataUrl, "PNG", 0, 0, pageW, pageH);
 
   // keep the Transfermarkt and video icons clickable inside the PDF
   const rect = node.getBoundingClientRect();
   const k = rect.width / W || 1;
-  const mm = pageH / H;
-  const offX = (pageW - W * mm) / 2;
+  const mm = pageW / W;
   node.querySelectorAll<HTMLElement>("a[data-link]").forEach((el) => {
     const href = el.getAttribute("href");
     if (!href) return;
     const r = el.getBoundingClientRect();
-    doc.link(offX + ((r.left - rect.left) / k) * mm, ((r.top - rect.top) / k) * mm, (r.width / k) * mm, (r.height / k) * mm, { url: href });
+    doc.link(((r.left - rect.left) / k) * mm, ((r.top - rect.top) / k) * mm, (r.width / k) * mm, (r.height / k) * mm, { url: href });
   });
 
   const out = doc.output("blob");
