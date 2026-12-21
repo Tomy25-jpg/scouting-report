@@ -62,6 +62,7 @@ export default function ControlPanel({ report, onChange }: PanelProps) {
           <datalist id="countries">{Object.keys(COUNTRIES).map((c) => <option key={c} value={c} />)}</datalist>
         </Field>
         <Field label="Scout (report written by)"><input type="text" value={report.scout} onChange={(e) => set({ scout: e.target.value })} /></Field>
+        <ImageField label="Flag image (optional, replaces the automatic flag)" value={report.flagImage} onChange={(v) => set({ flagImage: v })} max={200} />
         <Field label="Team"><input type="text" value={report.team} onChange={(e) => set({ team: e.target.value })} /></Field>
         <ImageField label="Team logo" value={report.teamLogo} onChange={(v) => set({ teamLogo: v })} max={300} />
         <Field label="League / competition"><input type="text" value={report.league} onChange={(e) => set({ league: e.target.value })} /></Field>
