@@ -71,6 +71,9 @@ export default function Page() {
   const stageRef = useRef<HTMLDivElement>(null);
   const exportRef = useRef<HTMLDivElement>(null);
 
+  const sw = layout === "portrait" ? 560 : 792;
+  const sh = layout === "portrait" ? 792 : 560;
+
   useEffect(() => {
     try {
       const s = localStorage.getItem(KEY);
@@ -94,13 +97,13 @@ export default function Page() {
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const update = () => setScale(Math.min(1, el.clientWidth / 560));
+    const update = () => setScale(Math.min(1, el.clientWidth / sw));
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
-  
+  }, [sw]);
+
   const patch = (p: Partial<Report>) => setReport((r) => ({ ...r, ...p }));
   const base = fileBase(report.name, report.reportDate);
   const radarsOn = report.showRadars !== false;
@@ -159,7 +162,7 @@ export default function Page() {
   }
 
   return (
-    <main className="app">
+    <main className={"app" + (layout === "landscape" ? " wide" : "")}>
       <h1>Scouting report builder</h1>
 
       <div className="panel toolbar">
@@ -202,7 +205,7 @@ export default function Page() {
             <button type="button" className="btn primary" disabled={busy} onClick={() => run(false)}><Download size={13} /> {busy ? "Working..." : "Download"}</button>
             <button type="button" className="btn" disabled={busy} onClick={() => run(true)}><Share2 size={13} /> Share</button>
           </div>
-          <div className="hint">The file always uses the clean PNG output look. Landscape places the A4 page in the centre of a landscape sheet.</div>
+          <div className="hint">The file uses the clean PNG output look. Portrait and landscape are two separate page layouts, and the report below switches to whichever you pick.</div>
         </div>
       ) : null}
 
@@ -210,14 +213,14 @@ export default function Page() {
 
       {mode === "edit" ? <ControlPanel report={report} onChange={patch} /> : null}
 
-      <div className="stage" ref={stageRef} style={{ height: 792 * scale }}>
-        <div style={{ width: 560, height: 792, transform: `scale(${scale})`, transformOrigin: "top left" }}>
-          <ReportSheet report={report} mode={mode} theme={theme} onChange={patch} onSuggest={suggest} suggesting={suggesting} />
+      <div className="stage" ref={stageRef} style={{ maxWidth: sw, height: sh * scale }}>
+        <div style={{ width: sw, height: sh, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+          <ReportSheet report={report} mode={mode} theme={theme} orientation={layout} onChange={patch} onSuggest={suggest} suggesting={suggesting} />
         </div>
       </div>
 
       <div className="offscreen" aria-hidden="true">
-        <ReportSheet ref={exportRef} report={report} mode="output" theme={theme} />
+        <ReportSheet ref={exportRef} report={report} mode="output" theme={theme} orientation={layout} />
       </div>
     </main>
   );
