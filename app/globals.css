@@ -151,3 +151,10 @@ select.grade { cursor: pointer; display: block; line-height: 24px; }
 .sheet.no-radars .notes { flex: 1; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 .sheet.no-radars .notes .ta, .sheet.no-radars .notes .rend { font-size: 11px; }
 .sheet.no-radars .bottom { flex: 0 0 212px; }
+
+
+/* ---------- long notes never push the rest of the page out of the sheet ---------- */
+.notes { grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.sheet.no-radars .notes { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.note { overflow: hidden; }
+.pc, .pc-body, .pc-half { overflow: hidden; }
