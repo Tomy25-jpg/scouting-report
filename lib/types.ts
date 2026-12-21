@@ -10,6 +10,7 @@ export interface Report {
   name: string;
   photo: string;
   nationality: string;
+  flagImage: string;
   team: string;
   teamLogo: string;
   league: string;
