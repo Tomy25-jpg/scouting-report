@@ -4,16 +4,27 @@ import { useLayoutEffect, useRef } from "react";
 import type { ChangeEvent, KeyboardEvent, ReactNode, RefObject } from "react";
 import { bulletLines, lineStart, normalizeBullets, toggleBullet } from "../lib/utils";
 
-const MIN_FONT = 6;
+// The one maximum font size for every notes box and the pros and cons. Change this single number to change it everywhere.
+const MAX_FONT = 10;
+const MIN_FONT = 1;
 
-// Shrinks the text a quarter of a pixel at a time until it fits its box, so long notes never spill out.
+function fits(el: HTMLElement): boolean {
+  return el.scrollHeight <= el.clientHeight + 1;
+}
+
+// Uses the biggest font size (up to MAX_FONT) at which all the text still fits inside its box.
 function fitText(el: HTMLElement) {
-  el.style.fontSize = "";
-  let size = parseFloat(getComputedStyle(el).fontSize);
-  while (el.scrollHeight > el.clientHeight + 1 && size > MIN_FONT) {
-    size -= 0.25;
-    el.style.fontSize = size + "px";
+  el.style.fontSize = MAX_FONT + "px";
+  if (fits(el)) return;
+  let lo = MIN_FONT;
+  let hi = MAX_FONT;
+  for (let i = 0; i < 12; i++) {
+    const mid = (lo + hi) / 2;
+    el.style.fontSize = mid + "px";
+    if (fits(el)) lo = mid;
+    else hi = mid;
   }
+  el.style.fontSize = lo + "px";
 }
 
 interface TextProps { value: string; onChange: (v: string) => void; edit: boolean; label: string; taRef?: RefObject<HTMLTextAreaElement | null>; }
