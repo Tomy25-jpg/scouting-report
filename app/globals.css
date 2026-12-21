@@ -176,3 +176,31 @@ select.grade { cursor: pointer; display: block; line-height: 24px; }
 
 /* ---------- auto-fitting text boxes never scroll ---------- */
 .ta { overflow: hidden; }
+
+
+/* ---------- landscape page (A4 landscape: 792 x 560, same font sizes as portrait) ---------- */
+.app.wide { max-width: 860px; }
+.sheet.land { width: 792px; height: 560px; }
+.sheet.land .l-body { flex: 1; min-height: 0; display: flex; gap: 8px; margin: 6px 18px 10px; }
+.sheet.land .l-left { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.sheet.land .l-right { flex: 0 0 200px; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.sheet.land.no-radars .l-right { flex: 0 0 224px; }
+.sheet.land .l-top { flex: 0 0 150px; display: flex; gap: 8px; margin-bottom: 6px; min-height: 0; overflow: hidden; }
+.sheet.land .l-model { flex: 0 0 150px; display: flex; flex-direction: column; gap: 4px; }
+.sheet.land .l-model .sbox { flex: 1; min-height: 0; }
+.sheet.land .pv.prof { font-size: 11px; text-overflow: ellipsis; white-space: normal; line-height: 1.15; }
+.sheet.land input.pv.prof { white-space: nowrap; }
+.sheet.land .irow { flex-wrap: wrap; gap: 1px 6px; }
+.sheet.land .qbadge { margin-left: 0; }
+.sheet.land .divider { margin: 0 0 4px; }
+.sheet.land .notes { flex: 0 0 94px; margin: 0 0 6px; }
+.sheet.land.no-radars .notes { flex: 1 1 0; margin: 0; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.sheet.land .bottom { flex: 0 0 200px; margin: 0; }
+.sheet.land .rhead { margin: 0; flex: 0 0 auto; flex-direction: column; align-items: flex-start; gap: 0; }
+.sheet.land .radars { flex: 1 1 0; min-height: 0; margin: 0; flex-direction: column; gap: 6px; }
+.sheet.land .rbox { flex: 1; min-height: 0; }
+.sheet.land .l-right .pc { flex: 1; }
+.sheet.land .l-right .dna { flex: 0 0 auto; }
+.sheet.land .l-right .pitches { flex: 0 0 auto; }
+.sheet.land.no-radars .dna { flex: 0 0 auto; }
+.sheet.land.no-radars .pitchbox { flex: 0 0 104px; }
