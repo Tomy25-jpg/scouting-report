@@ -114,6 +114,19 @@ export const RADARS: RadarCfg[] = [
   }
 ];
 
+function attrNames(id: string, cat?: string): string[] {
+  const cfg = RADARS.find((r) => r.id === id);
+  if (!cfg) return [];
+  return cfg.attrs.filter((x) => !cat || x.cat === cat).map((x) => x.name);
+}
+
+export const NOTE_GROUPS: { key: "technical" | "tactical" | "social" | "physical"; label: string; attrs: string[] }[] = [
+  { key: "technical", label: "Technical", attrs: attrNames("tech", "blue") },
+  { key: "tactical", label: "Tactical", attrs: attrNames("tech", "purple") },
+  { key: "social", label: "Social", attrs: attrNames("ment") },
+  { key: "physical", label: "Physical", attrs: attrNames("phys") }
+];
+
 function emptyRatings(): Record<string, string[]> {
   const r: Record<string, string[]> = {};
   RADARS.forEach((c) => { r[c.id] = c.attrs.map(() => ""); });
