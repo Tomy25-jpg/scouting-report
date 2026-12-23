@@ -204,3 +204,39 @@ select.grade { cursor: pointer; display: block; line-height: 24px; }
 .sheet.land .l-right .pitches { flex: 0 0 auto; }
 .sheet.land.no-radars .dna { flex: 0 0 auto; }
 .sheet.land.no-radars .pitchbox { flex: 0 0 104px; }
+
+
+/* ---------- bigger notes, merged divider, point notes, fitted recommendation ---------- */
+.banner { padding: 3px 10px; }
+.banner-main { display: flex; flex-direction: column; }
+.banner-note { display: block; width: 100%; height: 25px; overflow: hidden; resize: none; border: none; background: transparent; padding: 0; outline: none; font-size: 11px; font-weight: 500; line-height: 1.12; word-break: break-word; font-family: inherit; color: #2b1a0a !important; }
+
+.divider .scale { font-size: 8px; color: var(--text-muted); white-space: nowrap; }
+
+.sheet .radars { flex: 0 0 160px; }
+.sheet .bottom { flex: 0 0 170px; }
+.sheet.no-radars .bottom { flex: 0 0 198px; }
+.sheet .dna { flex: 0 0 200px; }
+.sheet .pitchbox { flex: 0 0 96px; }
+.sheet.no-radars .dna { flex: 0 0 248px; }
+.sheet.no-radars .pitchbox { flex: 0 0 120px; }
+
+.pwrap { position: relative; }
+.fm-over { position: absolute; left: 3px; top: 3px; width: 48px; height: 15px; font-size: 8.5px; padding: 0 1px; border: 0.5px solid var(--border-strong); border-radius: 3px; background: var(--surface-0); color: var(--text-primary); }
+.fm-label { position: absolute; left: 4px; top: 3px; font-size: 8px; font-weight: 600; color: var(--text-secondary); }
+
+.rend .pt { margin-bottom: 2px; }
+.rend .pt b { font-weight: 600; }
+
+/* landscape: the notes take whatever space is left */
+.sheet.land .notes { flex: 1 1 0; min-height: 0; margin: 0 0 6px; }
+.sheet.land .bottom { flex: 0 0 170px; }
+.sheet.land.no-radars .pitchbox { flex: 0 0 96px; }
+
+/* the point-by-point notes editor in the editing panel */
+.notes-editor { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #e6e2db; padding-top: 10px; }
+.ng { display: flex; flex-direction: column; gap: 6px; background: #faf9f6; border: 1px solid #e6e2db; border-radius: 10px; padding: 8px; }
+.ng-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; }
+.pt-row { display: grid; grid-template-columns: 1fr 92px 34px; gap: 6px; }
+.pt-row select, .pt-row input { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid #c9c5bd; border-radius: 8px; background: #fff; width: 100%; min-width: 0; }
+.pt-row .pt-text { grid-column: 1 / -1; }
