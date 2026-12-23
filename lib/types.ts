@@ -5,6 +5,7 @@ export type FileKind = "pdf" | "png";
 export type Layout = "portrait" | "landscape";
 
 export interface PitchState { formation: string; marks: Record<string, number[]>; }
+export interface NotePoint { id: string; attr: string; rating: string; text: string; }
 
 export interface Report {
   name: string;
@@ -30,16 +31,17 @@ export interface Report {
   profile: string;
   modelRating: string;
   modelSimilarity: string;
+  showRadars: boolean;
   footL: number;
   footR: number;
-  technical: string;
-  tactical: string;
-  social: string;
-  physical: string;
+  technical: NotePoint[];
+  tactical: NotePoint[];
+  social: NotePoint[];
+  physical: NotePoint[];
+  aiContext: string;
   pros: string;
   cons: string;
   ratings: Record<string, string[]>;
   pitchIn: PitchState;
   pitchOut: PitchState;
-  showRadars: boolean;
 }
