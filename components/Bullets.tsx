@@ -2,22 +2,23 @@
 
 import { useLayoutEffect, useRef } from "react";
 import type { ChangeEvent, KeyboardEvent, ReactNode, RefObject } from "react";
-import { bulletLines, lineStart, normalizeBullets, toggleBullet } from "../lib/utils";
+import type { NotePoint } from "../lib/types";
+import { bulletLines, lineStart, normalizeBullets, pointLabel } from "../lib/utils";
 
 // The one maximum font size for every notes box and the pros and cons. Change this single number to change it everywhere.
-const MAX_FONT = 10;
+export const MAX_FONT = 10;
 const MIN_FONT = 1;
 
 function fits(el: HTMLElement): boolean {
   return el.scrollHeight <= el.clientHeight + 1;
 }
 
-// Uses the biggest font size (up to MAX_FONT) at which all the text still fits inside its box.
-function fitText(el: HTMLElement) {
-  el.style.fontSize = MAX_FONT + "px";
+// Uses the biggest font size (up to max) at which all the text still fits inside its box. There is no minimum.
+function fitText(el: HTMLElement, max: number) {
+  el.style.fontSize = max + "px";
   if (fits(el)) return;
   let lo = MIN_FONT;
-  let hi = MAX_FONT;
+  let hi = max;
   for (let i = 0; i < 12; i++) {
     const mid = (lo + hi) / 2;
     el.style.fontSize = mid + "px";
@@ -27,27 +28,72 @@ function fitText(el: HTMLElement) {
   el.style.fontSize = lo + "px";
 }
 
-interface TextProps { value: string; onChange: (v: string) => void; edit: boolean; label: string; taRef?: RefObject<HTMLTextAreaElement | null>; }
-
-export function BulletText({ value, onChange, edit, label, taRef }: TextProps) {
-  const own = useRef<HTMLTextAreaElement>(null);
-  const areaRef = taRef || own;
-  const divRef = useRef<HTMLDivElement>(null);
-
+function useFit(ref: RefObject<HTMLElement | null>, max: number, deps: unknown[]) {
   useLayoutEffect(() => {
-    const el: HTMLElement | null = edit ? areaRef.current : divRef.current;
+    const el = ref.current;
     if (!el) return;
-    const run = () => fitText(el);
+    const run = () => fitText(el, max);
     run();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(run);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [value, edit]);
+  }, deps);
+}
+
+// The notes boxes: a list of points shown as "Attribute (rating/10) - note".
+export function PointsView({ points }: { points: NotePoint[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useFit(ref, MAX_FONT, [JSON.stringify(points)]);
+  const shown = points.filter((p) => p.attr || p.text);
+  return (
+    <div className="rend" ref={ref}>
+      {shown.map((p) => {
+        const l = pointLabel(p);
+        return (
+          <div className="bl pt" key={p.id}>
+            <span className="bd">{"\u2022"}</span>
+            <span>{l ? <b>{l}</b> : null}{l && p.text ? " - " : ""}{p.text}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+interface NoteProps { icon: ReactNode; label: string; points: NotePoint[]; }
+
+export function NoteBox({ icon, label, points }: NoteProps) {
+  return (
+    <div className="box note">
+      <div className="cap">{icon}{label}</div>
+      <PointsView points={points} />
+    </div>
+  );
+}
+
+// A text box that shrinks its text to fit (used for the scout recommendation).
+interface FitProps { value: string; onChange: (v: string) => void; edit: boolean; label: string; max: number; className: string; }
+
+export function FitArea({ value, onChange, edit, label, max, className }: FitProps) {
+  const ta = useRef<HTMLTextAreaElement>(null);
+  const dv = useRef<HTMLDivElement>(null);
+  useFit(edit ? ta : dv, max, [value, edit]);
+  if (!edit) return <div ref={dv} className={className}>{value}</div>;
+  return <textarea ref={ta} className={className} value={value} onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))} aria-label={label} placeholder={label} rows={1} />;
+}
+
+// The pros and cons: bullet text you can type, shrinking to fit.
+interface TextProps { value: string; onChange: (v: string) => void; edit: boolean; label: string; }
+
+export function BulletText({ value, onChange, edit, label }: TextProps) {
+  const ta = useRef<HTMLTextAreaElement>(null);
+  const dv = useRef<HTMLDivElement>(null);
+  useFit(edit ? ta : dv, MAX_FONT, [value, edit]);
 
   if (!edit) {
     return (
-      <div className="rend" ref={divRef}>
+      <div className="rend" ref={dv}>
         {bulletLines(value).map((l, i) =>
           l.bullet ? (
             <div className="bl" key={i}><span className="bd">{"\u2022"}</span><span>{l.text}</span></div>
@@ -92,31 +138,5 @@ export function BulletText({ value, onChange, edit, label, taRef }: TextProps) {
     requestAnimationFrame(() => t.setSelectionRange(caret, caret));
   }
 
-  return <textarea ref={areaRef} className="ta" value={value} onChange={handleChange} onKeyDown={handleKey} aria-label={label} placeholder={label} />;
-}
-
-interface NoteProps { icon: ReactNode; label: string; value: string; onChange: (v: string) => void; edit: boolean; }
-
-export function NoteBox({ icon, label, value, onChange, edit }: NoteProps) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-
-  function bullet() {
-    const ta = ref.current;
-    const r = toggleBullet(value, ta ? ta.selectionStart : value.length);
-    onChange(r.value);
-    requestAnimationFrame(() => {
-      if (ta) { ta.focus(); ta.setSelectionRange(r.pos, r.pos); }
-    });
-  }
-
-  return (
-    <div className="box note">
-      <div className="cap">
-        {icon}
-        {label}
-        {edit ? <button type="button" className="bt" onClick={bullet} title="Add or remove a bullet point on this line">{"\u2022"}</button> : null}
-      </div>
-      <BulletText value={value} onChange={onChange} edit={edit} label={label + " notes"} taRef={ref} />
-    </div>
-  );
+  return <textarea ref={ta} className="ta" value={value} onChange={handleChange} onKeyDown={handleKey} aria-label={label} placeholder={label} />;
 }
