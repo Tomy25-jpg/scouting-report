@@ -5,6 +5,7 @@ import { Upload, X } from "lucide-react";
 import type { Interval, Report } from "../lib/types";
 import { COUNTRIES, CURRENCIES, PALETTE, RADARS } from "../lib/data";
 import { fileToDataUrl } from "../lib/utils";
+import NotesEditor from "./NotesEditor";
 
 interface PanelProps { report: Report; onChange: (patch: Partial<Report>) => void; }
 interface ImageFieldProps { label: string; value: string; onChange: (v: string) => void; max: number; }
@@ -86,8 +87,10 @@ export default function ControlPanel({ report, onChange }: PanelProps) {
         </Field>
         <Field label="Transfermarkt profile link" full><input type="text" value={report.tmUrl} onChange={(e) => set({ tmUrl: e.target.value })} placeholder="https://www.transfermarkt.com/..." /></Field>
         <Field label="Video link (highlights, video evidence or coded match footage)" full><input type="text" value={report.videoUrl} onChange={(e) => set({ videoUrl: e.target.value })} placeholder="https://..." /></Field>
+        <Field label="Club context for the AI (optional: budget, what you need)" full><input type="text" value={report.aiContext} onChange={(e) => set({ aiContext: e.target.value })} placeholder="e.g. Budget $2M a year, we need a left-footed centre-back" /></Field>
       </div>
 
+      <NotesEditor report={report} onChange={onChange} />
       <div className="rate-head">
         <b>Attribute ratings</b>
         <span>Rate each from 0 to 10. 0 is the lowest competition level at the club and 10 is the highest. The technical or tactical and mental or psychological attribute names are placeholders until you send your real lists.</span>
@@ -106,7 +109,6 @@ export default function ControlPanel({ report, onChange }: PanelProps) {
           </div>
         </details>
       ))}
-      <div className="hint">The model rating, model similarity, recommendation grade, notes, pros and cons, formations, and foot ability are edited directly on the sheet below.</div>
-    </div>
+      <div className="hint">The model rating, model similarity, recommendation grade and note, pros and cons, formations, and foot ability are edited directly on the sheet below.</div>    </div>
   );
 }
