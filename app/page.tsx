@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { Download, Share2, Trash2 } from "lucide-react";
 import ReportSheet from "../components/ReportSheet";
 import ControlPanel from "../components/ControlPanel";
-import { RADARS, blankReport, sampleReport } from "../lib/data";
-import type { FileKind, Layout, Report, Theme, ViewMode } from "../lib/types";
-import { ageText, contractText, fileBase, localSuggest, salaryText } from "../lib/utils";
+import { FORMATIONS, LEVELS, RADARS, blankReport, sampleReport } from "../lib/data";
+import type { FileKind, Layout, NotePoint, PitchState, Report, Theme, ViewMode } from "../lib/types";
+import { ageText, contractText, fileBase, localSuggest, pointText, salaryText, toPoints } from "../lib/utils";
 import { buildFile, saveFile, shareFile } from "../lib/export";
 
 const KEY = "scouting-report-v1";
@@ -19,9 +19,15 @@ function todayISO(): string {
 
 function mergeReport(saved: Partial<Report>): Report {
   const base = sampleReport();
+  const raw = saved as Record<string, unknown>;
+  const pick = (k: string, fallback: NotePoint[]): NotePoint[] => (raw[k] === undefined ? fallback : toPoints(raw[k]));
   const merged: Report = {
     ...base,
     ...saved,
+    technical: pick("technical", base.technical),
+    tactical: pick("tactical", base.tactical),
+    social: pick("social", base.social),
+    physical: pick("physical", base.physical),
     ratings: { ...base.ratings, ...(saved.ratings || {}) },
     pitchIn: saved.pitchIn || base.pitchIn,
     pitchOut: saved.pitchOut || base.pitchOut
@@ -30,6 +36,20 @@ function mergeReport(saved: Partial<Report>): Report {
   return merged;
 }
 
+function posText(p: PitchState): string {
+  const pts = FORMATIONS[p.formation] || [];
+  const marks = p.marks[p.formation] || [];
+  const best = pts.filter((_, i) => marks[i] === 1).map((x) => x[0]);
+  const sec = pts.filter((_, i) => marks[i] === 2).map((x) => x[0]);
+  return `${p.formation}; best positions: ${best.join(", ") || "none marked"}; secondary positions: ${sec.join(", ") || "none marked"}`;
+}
+
+function groupText(label: string, pts: NotePoint[]): string {
+  const t = pts.map(pointText).filter(Boolean).join(" | ");
+  return `${label} notes: ${t || "none"}`;
+}
+
+// Everything on the report, written out for the AI.
 function buildSummary(r: Report): string {
   const lines: string[] = [];
   lines.push(`Player: ${r.name || "unknown"}`);
@@ -38,10 +58,14 @@ function buildSummary(r: Report): string {
   lines.push(`Team: ${r.team || "unknown"} (${r.league || "unknown league"})`);
   lines.push(`Primary positional profile: ${r.profile || "unknown"}`);
   lines.push(`Club model rating: ${r.modelRating || "n/a"} out of 100`);
-  lines.push(`Club model similarity: ${r.modelSimilarity || "n/a"} percent`);
+  lines.push(`Club model similarity to the profile: ${r.modelSimilarity || "n/a"} percent`);
   lines.push(`Contract expiry: ${r.contractExpiry || "unknown"} ${contractText(r.contractExpiry, r.reportDate)}`);
   lines.push(`Estimated salary: ${salaryText(r)}`);
+  lines.push(`Foot ability: left foot ${LEVELS[r.footL].name}, right foot ${LEVELS[r.footR].name}`);
   lines.push(`Scout recommendation grade: ${r.grade} (A best, F worst). Note: ${r.gradeNote || "none"}`);
+  lines.push(`Club context from the scout: ${r.aiContext || "none given"}`);
+  lines.push(`DNA fit in possession: ${posText(r.pitchIn)}`);
+  lines.push(`DNA fit out of possession: ${posText(r.pitchOut)}`);
   RADARS.forEach((c) => {
     const parts = c.attrs.map((at, i) => {
       const v = (r.ratings[c.id] || [])[i];
@@ -49,10 +73,10 @@ function buildSummary(r: Report): string {
     }).filter(Boolean);
     if (parts.length) lines.push(`${c.title} (0 = lowest competition level at the club, 10 = highest): ${parts.join(", ")}`);
   });
-  lines.push(`Technical notes: ${r.technical}`);
-  lines.push(`Tactical notes: ${r.tactical}`);
-  lines.push(`Social notes: ${r.social}`);
-  lines.push(`Physical notes: ${r.physical}`);
+  lines.push(groupText("Technical", r.technical));
+  lines.push(groupText("Tactical", r.tactical));
+  lines.push(groupText("Social", r.social));
+  lines.push(groupText("Physical", r.physical));
   return lines.join("\n");
 }
 
@@ -126,7 +150,7 @@ export default function Page() {
       if (res.ok) {
         const j = await res.json();
         patch({ pros: j.pros, cons: j.cons });
-        setMsg("Pros and cons suggested by Claude. Edit anything you like.");
+        setMsg("Key pros and cons suggested by Claude from the whole report. Edit anything you like.");
         done = true;
       }
     } catch {
@@ -134,7 +158,7 @@ export default function Page() {
     }
     if (!done) {
       patch(localSuggest(report));
-      setMsg("Suggested from the general info and notes. Add an Anthropic API key in Vercel for a fuller Claude analysis.");
+      setMsg("Key pros and cons suggested from the report's numbers. Add an Anthropic API key in Vercel for a fuller Claude analysis.");
     }
     setSuggesting(false);
   }
