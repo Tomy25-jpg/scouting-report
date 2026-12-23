@@ -144,7 +144,7 @@ export function blankReport(): Report {
     name: "", photo: "", nationality: "", flagImage: "", team: "", teamLogo: "", league: "", leagueLogo: "",
     dob: "", reportDate: "", contractExpiry: "", salaryMin: "", salaryMax: "", currency: "USD", interval: "year",
     scout: "", tmUrl: "", videoUrl: "", grade: "C", gradeNote: "", profile: "", modelRating: "", modelSimilarity: "",
-    showRadars: true, footL: 2, footR: 2, technical: "", tactical: "", social: "", physical: "", pros: "", cons: "",
+    showRadars: true, footL: 2, footR: 2, technical: [], tactical: [], social: [], physical: [], aiContext: "", pros: "", cons: "",
     ratings: emptyRatings(),
     pitchIn: { formation: "4-3-3", marks: {} },
     pitchOut: { formation: "4-4-2", marks: {} }
@@ -179,12 +179,26 @@ export function sampleReport(): Report {
     modelSimilarity: "82.3",
     footL: 4,
     footR: 3,
-    technical: "\u2022 Elite close control and passing range\n\u2022 Strong with both feet in tight spaces",
-    tactical: "\u2022 Drifts between the lines to receive\n\u2022 Best as a free playmaker behind the striker",
-    social: "\u2022 Leads by example\n\u2022 Settled in the group and well respected",
-    physical: "\u2022 Low centre of gravity, sharp over short distances\n\u2022 Minutes managed carefully",
-    pros: "\u2022 Elite creativity and final-third output\n\u2022 Strong leadership and standards in the group",
-    cons: "\u2022 Age and a short career runway\n\u2022 High wage demands for the remaining years",
+        aiContext: "",
+    technical: [
+      { id: "t1", attr: "Dribbling", rating: "10", text: "elite close control, almost impossible to dispossess in tight spaces" },
+      { id: "t2", attr: "Passing", rating: "9", text: "threads progressive passes through the lines with both feet" },
+      { id: "t3", attr: "Finishing", rating: "9", text: "calm finisher from inside and outside the box" }
+    ],
+    tactical: [
+      { id: "a1", attr: "Positioning", rating: "9", text: "finds pockets between the lines to receive" },
+      { id: "a2", attr: "Pressing", rating: "4", text: "rarely presses, the team has to cover his work off the ball" }
+    ],
+    social: [
+      { id: "s1", attr: "Leadership", rating: "8", text: "leads by example and sets the standards in the group" },
+      { id: "s2", attr: "Teamwork", rating: "8", text: "settled in the group and well respected" }
+    ],
+    physical: [
+      { id: "p1", attr: "First Step (Acceleration)", rating: "8", text: "still sharp over the first few yards despite his age" },
+      { id: "p2", attr: "Jumping", rating: "4", text: "limited in the air, not suited to aerial duels" }
+    ],
+    pros: "\u2022 Two-footed: can be used in different ways\n\u2022 Elite output: model rating 88.7/100\n\u2022 Leader: sets the standards in the group",
+    cons: "\u2022 Age 39: short career runway, little resale value\n\u2022 Wages: $20M \u2013 $25M p/a is a big outlay\n\u2022 Pressing: only 4/10 off the ball",
     ratings: sampleRatings(),
     pitchIn: { formation: "4-3-3", marks: { "4-3-3": [0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 1] } },
     pitchOut: { formation: "4-4-2", marks: { "4-4-2": [0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 1] } }
