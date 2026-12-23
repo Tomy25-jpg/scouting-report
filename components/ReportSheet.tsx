@@ -7,7 +7,7 @@ import type { Layout, Report, Theme, ViewMode } from "../lib/types";
 import { FORMATIONS, GRADES, GRADE_COLORS, LEVELS, PROFILES, RADARS } from "../lib/data";
 import { ageText, clamp, contractText, flagUrl, fmtDate, proxied, quarterOf, salaryText, toNum, validUrl } from "../lib/utils";
 import { TM_LOGO } from "../lib/assets";
-import { BulletText, NoteBox } from "./Bullets";
+import { BulletText, FitArea, NoteBox } from "./Bullets";
 import { FootIcon, Pitch, QuarterBar, Radar } from "./Charts";
 
 interface SheetProps { report: Report; mode: ViewMode; theme: Theme; orientation?: Layout; onChange?: (patch: Partial<Report>) => void; onSuggest?: () => void; suggesting?: boolean; }
@@ -58,14 +58,16 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
     return (
       <div className="box pitchbox">
         <div className="cap sm">{title}</div>
-        <Pitch formation={p.formation} marks={marks} label={title + " formation"} theme={theme} onToggle={edit ? (i) => toggleMark(key, i) : undefined} />
-        {edit ? (
-          <select className="fm" value={p.formation} onChange={(e) => setFormation(key, e.target.value)} aria-label={title + " formation"}>
-            {Object.keys(FORMATIONS).map((f) => <option key={f} value={f}>{f}</option>)}
-          </select>
-        ) : (
-          <div className="fmtext">{p.formation}</div>
-        )}
+        <div className="pwrap">
+          <Pitch formation={p.formation} marks={marks} label={title + " formation"} theme={theme} onToggle={edit ? (i) => toggleMark(key, i) : undefined} />
+          {edit ? (
+            <select className="fm-over" value={p.formation} onChange={(e) => setFormation(key, e.target.value)} aria-label={title + " formation"}>
+              {Object.keys(FORMATIONS).map((f) => <option key={f} value={f}>{f}</option>)}
+            </select>
+          ) : (
+            <div className="fm-label">{p.formation}</div>
+          )}
+        </div>
       </div>
     );
   };
@@ -106,11 +108,7 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
         )}
         <div className="banner-main">
           <div className="banner-label">Scout recommendation</div>
-          {edit ? (
-            <input className="banner-note" value={report.gradeNote} onChange={(e) => set({ gradeNote: e.target.value })} aria-label="Short recommendation note" placeholder="Short recommendation note" />
-          ) : (
-            <div className="banner-note">{report.gradeNote}</div>
-          )}
+          <FitArea value={report.gradeNote} onChange={(v) => set({ gradeNote: v })} edit={edit} label="Short recommendation note" max={11} className="banner-note" />
         </div>
       </div>
     </>
@@ -218,7 +216,13 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
     </div>
   );
 
-  const divider = <div className="divider"><span>Scout assessment</span><span className="rule" /></div>;
+  const divider = (withScale: boolean) => (
+    <div className="divider">
+      <span>Scout assessment</span>
+      <span className="rule" />
+      {withScale ? <span className="scale">Attribute ratings - scale 0 to 10: 0 = lowest club competition level, 10 = highest</span> : null}
+    </div>
+  );
 
   const rhead = <div className="rhead"><b>Attribute ratings</b><span>Scale 0 to 10: 0 = lowest club competition level, 10 = highest</span></div>;
 
@@ -231,10 +235,10 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
 
   const notesEl = (
     <div className="notes">
-      <NoteBox icon={<Target size={11} />} label="Technical" value={report.technical} onChange={(v) => set({ technical: v })} edit={edit} />
-      <NoteBox icon={<Compass size={11} />} label="Tactical" value={report.tactical} onChange={(v) => set({ tactical: v })} edit={edit} />
-      <NoteBox icon={<Users size={11} />} label="Social" value={report.social} onChange={(v) => set({ social: v })} edit={edit} />
-      <NoteBox icon={<Dumbbell size={11} />} label="Physical" value={report.physical} onChange={(v) => set({ physical: v })} edit={edit} />
+      <NoteBox icon={<Target size={11} />} label="Technical" points={report.technical} />
+      <NoteBox icon={<Compass size={11} />} label="Tactical" points={report.tactical} />
+      <NoteBox icon={<Users size={11} />} label="Social" points={report.social} />
+      <NoteBox icon={<Dumbbell size={11} />} label="Physical" points={report.physical} />
     </div>
   );
 
@@ -289,7 +293,7 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
               {footBox}
               <div className="l-model">{profileBox}{rateBox}{simBox}</div>
             </div>
-            {divider}
+            {divider(false)}
             {notesEl}
             {showRadars ? <div className="bottom">{prosCons}{dnaEl}</div> : null}
           </div>
@@ -316,13 +320,8 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
       {header}
       <div className="info">{photoCol}{infoCol}{footBox}</div>
       <div className="strip">{profileBox}{rateBox}{simBox}</div>
-      {divider}
-      {showRadars ? (
-        <>
-          {rhead}
-          <div className="radars">{radarBoxes}</div>
-        </>
-      ) : null}
+      {divider(showRadars)}
+      {showRadars ? <div className="radars">{radarBoxes}</div> : null}
       {notesEl}
       <div className="bottom">{prosCons}{dnaEl}</div>
     </div>
