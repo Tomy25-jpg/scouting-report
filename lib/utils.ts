@@ -1,5 +1,5 @@
-import type { Report } from "./types";
-import { COUNTRIES, CURRENCIES, INTERVAL_SHORT } from "./data";
+import type { NotePoint, PitchState, Report } from "./types";
+import { COUNTRIES, CURRENCIES, INTERVAL_SHORT, RADARS } from "./data";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -138,20 +138,55 @@ export function firstSentence(t: string): string {
 }
 
 export function localSuggest(r: Report): { pros: string; cons: string } {
-  const age = ageYears(r.dob, r.reportDate);
   const pros: string[] = [];
   const cons: string[] = [];
-  const add = (list: string[], label: string, t: string) => {
-    const s = firstSentence(t);
-    if (s) list.push(`\u2022 ${label}: ${s}`);
-  };
-  add(pros, "Technical", r.technical);
-  add(pros, "Tactical", r.tactical);
-  add(pros, "Social", r.social);
-  if (age !== null && age <= 21) pros.push(`\u2022 Age ${age}: room to improve and strong resale value`);
-  if (age !== null && age >= 33) cons.push(`\u2022 Age ${age}: short career runway and little resale value`);
-  add(cons, "Physical", r.physical);
-  return { pros: pros.join("\n"), cons: cons.join("\n") };
+
+  const age = ageYears(r.dob, r.reportDate);
+  if (age !== null) {
+    if (age <= 21) pros.push(`Young: age ${age}, room to improve and resale value`);
+    else if (age <= 28) pros.push(`Prime age: ${age}, years of top output ahead`);
+    else if (age >= 33) cons.push(`Age ${age}: short career runway, little resale value`);
+  }
+
+  const e = parseDate(r.contractExpiry);
+  const rd = parseDate(r.reportDate);
+  if (e && rd) {
+    const expired = e[0] * 10000 + e[1] * 100 + e[2] < rd[0] * 10000 + rd[1] * 100 + rd[2];
+    if (!expired && diffYMD(rd, e).y === 0) pros.push("Contract ends within a year: low fee or free move possible");
+  }
+
+  if (r.footL >= 3 && r.footR >= 3) pros.push("Two-footed: can be used in different ways");
+  else if (Math.min(r.footL, r.footR) <= 1) cons.push("Poor weaker foot: easier to defend against");
+
+  const rate = toNum(r.modelRating);
+  const sim = toNum(r.modelSimilarity);
+  if (rate !== null) {
+    if (rate >= 75) pros.push(`Model rating ${rate.toFixed(1)}/100 for his profile`);
+    else if (rate < 50) cons.push(`Model rating only ${rate.toFixed(1)}/100`);
+  }
+  if (sim !== null) {
+    if (sim >= 75) pros.push(`Strong profile fit: ${sim.toFixed(1)}% model similarity`);
+    else if (sim < 50) cons.push(`Weak profile fit: ${sim.toFixed(1)}% model similarity`);
+  }
+
+  const marked = (p: PitchState): number => (p.marks[p.formation] || []).filter((x) => x === 1 || x === 2).length;
+  if (marked(r.pitchIn) >= 3) pros.push(`Versatile: ${marked(r.pitchIn)} positions fit in possession`);
+
+  const strong: string[] = [];
+  const weak: string[] = [];
+  RADARS.forEach((c) => {
+    c.attrs.forEach((at, i) => {
+      const v = toNum((r.ratings[c.id] || [])[i] || "");
+      if (v === null) return;
+      if (v >= 9) strong.push(`${at.name} ${v}/10`);
+      else if (v <= 3) weak.push(`${at.name} ${v}/10`);
+    });
+  });
+  strong.slice(0, 2).forEach((s) => pros.push(`Strength: ${s}`));
+  weak.slice(0, 2).forEach((s) => cons.push(`Weakness: ${s}`));
+
+  const bullets = (a: string[]) => a.slice(0, 5).map((s) => "\u2022 " + s).join("\n");
+  return { pros: bullets(pros), cons: bullets(cons) };
 }
 
 export function fileToDataUrl(file: File, max: number): Promise<string> {
@@ -172,4 +207,29 @@ export function fileToDataUrl(file: File, max: number): Promise<string> {
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("load")); };
     img.src = url;
   });
+}
+
+
+export function newId(): string {
+  return Math.random().toString(36).slice(2, 9);
+}
+
+// Turns older saved notes (plain text) into points, and leaves new points as they are.
+export function toPoints(v: unknown): NotePoint[] {
+  if (Array.isArray(v)) return v as NotePoint[];
+  if (typeof v === "string") {
+    return v.split("\n").map((l) => l.replace(/^\u2022\s*/, "").trim()).filter(Boolean).map((t) => ({ id: newId(), attr: "", rating: "", text: t }));
+  }
+  return [];
+}
+
+export function pointLabel(p: NotePoint): string {
+  if (!p.attr) return "";
+  return p.rating !== "" ? `${p.attr} (${p.rating}/10)` : p.attr;
+}
+
+export function pointText(p: NotePoint): string {
+  const l = pointLabel(p);
+  if (l && p.text) return `${l} - ${p.text}`;
+  return l || p.text;
 }
