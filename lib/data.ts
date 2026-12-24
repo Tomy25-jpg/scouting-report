@@ -127,6 +127,11 @@ export const NOTE_GROUPS: { key: "technical" | "tactical" | "social" | "physical
   { key: "physical", label: "Physical", attrs: attrNames("phys") }
 ];
 
+export const PC_CATEGORIES: string[] = [
+  "Technical", "Tactical", "Physical", "Mental", "Character", "Leadership", "Financial", "Contract", "Availability", "Age",
+  "Potential", "Injury", "Versatility", "Resale value", "Model fit", "Style fit", "Experience", "Eligibility", "Other"
+];
+
 function emptyRatings(): Record<string, string[]> {
   const r: Record<string, string[]> = {};
   RADARS.forEach((c) => { r[c.id] = c.attrs.map(() => ""); });
@@ -144,7 +149,7 @@ export function blankReport(): Report {
     name: "", photo: "", nationality: "", flagImage: "", team: "", teamLogo: "", league: "", leagueLogo: "",
     dob: "", reportDate: "", contractExpiry: "", salaryMin: "", salaryMax: "", currency: "USD", interval: "year",
     scout: "", tmUrl: "", videoUrl: "", grade: "C", gradeNote: "", profile: "", modelRating: "", modelSimilarity: "",
-    showRadars: true, footL: 2, footR: 2, technical: [], tactical: [], social: [], physical: [], aiContext: "", pros: "", cons: "",
+    showRadars: true, footL: 2, footR: 2, technical: [], tactical: [], social: [], physical: [], aiContext: "", pros: [], cons: [],
     ratings: emptyRatings(),
     pitchIn: { formation: "4-3-3", marks: {} },
     pitchOut: { formation: "4-4-2", marks: {} }
@@ -197,8 +202,16 @@ export function sampleReport(): Report {
       { id: "p1", attr: "First Step (Acceleration)", rating: "8", text: "still sharp over the first few yards despite his age" },
       { id: "p2", attr: "Jumping", rating: "4", text: "limited in the air, not suited to aerial duels" }
     ],
-    pros: "\u2022 Two-footed: can be used in different ways\n\u2022 Elite output: model rating 88.7/100\n\u2022 Leader: sets the standards in the group",
-    cons: "\u2022 Age 39: short career runway, little resale value\n\u2022 Wages: $20M \u2013 $25M p/a is a big outlay\n\u2022 Pressing: only 4/10 off the ball",
+     pros: [
+      { id: "pp1", cat: "Versatility", text: "Two-footed: can be used in different ways" },
+      { id: "pp2", cat: "Model fit", text: "Elite output: model rating 88.7/100" },
+      { id: "pp3", cat: "Leadership", text: "Sets the standards in the group" }
+    ],
+    cons: [
+      { id: "pc1", cat: "Age", text: "Age 39: short career runway, little resale value" },
+      { id: "pc2", cat: "Financial", text: "Wages: $20M \u2013 $25M p/a is a big outlay" },
+      { id: "pc3", cat: "Tactical", text: "Pressing: only 4/10 off the ball" }
+    ],
     ratings: sampleRatings(),
     pitchIn: { formation: "4-3-3", marks: { "4-3-3": [0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 1] } },
     pitchOut: { formation: "4-4-2", marks: { "4-4-2": [0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 1] } }
