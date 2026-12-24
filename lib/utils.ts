@@ -1,4 +1,4 @@
-import type { NotePoint, PitchState, Report } from "./types";
+import type { NotePoint, PitchState, ProItem, Report } from "./types";
 import { COUNTRIES, CURRENCIES, INTERVAL_SHORT, RADARS } from "./data";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -137,16 +137,58 @@ export function firstSentence(t: string): string {
   return m ? m[0].trim() : "";
 }
 
-export function localSuggest(r: Report): { pros: string; cons: string } {
-  const pros: string[] = [];
-  const cons: string[] = [];
+export function localSuggest(r: Report): { pros: ProItem[]; cons: ProItem[] } {
+  const pros: ProItem[] = [];
+  const cons: ProItem[] = [];
+  const add = (list: ProItem[], cat: string, text: string) => { list.push({ id: newId(), cat, text }); };
 
   const age = ageYears(r.dob, r.reportDate);
   if (age !== null) {
-    if (age <= 21) pros.push(`Young: age ${age}, room to improve and resale value`);
-    else if (age <= 28) pros.push(`Prime age: ${age}, years of top output ahead`);
-    else if (age >= 33) cons.push(`Age ${age}: short career runway, little resale value`);
+    if (age <= 21) add(pros, "Potential", `Young: age ${age}, room to improve and resale value`);
+    else if (age <= 28) add(pros, "Age", `Prime age: ${age}, years of top output ahead`);
+    else if (age >= 33) add(cons, "Age", `Age ${age}: short career runway, little resale value`);
   }
+
+  const e = parseDate(r.contractExpiry);
+  const rd = parseDate(r.reportDate);
+  if (e && rd) {
+    const expired = e[0] * 10000 + e[1] * 100 + e[2] < rd[0] * 10000 + rd[1] * 100 + rd[2];
+    if (!expired && diffYMD(rd, e).y === 0) add(pros, "Availability", "Contract ends within a year: low fee or free move possible");
+  }
+
+  if (r.footL >= 3 && r.footR >= 3) add(pros, "Versatility", "Two-footed: can be used in different ways");
+  else if (Math.min(r.footL, r.footR) <= 1) add(cons, "Technical", "Poor weaker foot: easier to defend against");
+
+  const rate = toNum(r.modelRating);
+  const sim = toNum(r.modelSimilarity);
+  if (rate !== null) {
+    if (rate >= 75) add(pros, "Model fit", `Model rating ${rate.toFixed(1)}/100 for his profile`);
+    else if (rate < 50) add(cons, "Model fit", `Model rating only ${rate.toFixed(1)}/100`);
+  }
+  if (sim !== null) {
+    if (sim >= 75) add(pros, "Style fit", `Strong profile fit: ${sim.toFixed(1)}% model similarity`);
+    else if (sim < 50) add(cons, "Style fit", `Weak profile fit: ${sim.toFixed(1)}% model similarity`);
+  }
+
+  const marked = (p: PitchState): number => (p.marks[p.formation] || []).filter((x) => x === 1 || x === 2).length;
+  if (marked(r.pitchIn) >= 3) add(pros, "Versatility", `${marked(r.pitchIn)} positions fit in possession`);
+
+  const catFor = (id: string, cat: string): string => (id === "phys" ? "Physical" : id === "ment" ? "Mental" : cat === "purple" ? "Tactical" : "Technical");
+  const strong: ProItem[] = [];
+  const weak: ProItem[] = [];
+  RADARS.forEach((c) => {
+    c.attrs.forEach((at, i) => {
+      const v = toNum((r.ratings[c.id] || [])[i] || "");
+      if (v === null) return;
+      if (v >= 9) strong.push({ id: newId(), cat: catFor(c.id, at.cat), text: `Strength: ${at.name} ${v}/10` });
+      else if (v <= 3) weak.push({ id: newId(), cat: catFor(c.id, at.cat), text: `Weakness: ${at.name} ${v}/10` });
+    });
+  });
+  strong.slice(0, 2).forEach((x) => pros.push(x));
+  weak.slice(0, 2).forEach((x) => cons.push(x));
+
+  return { pros: pros.slice(0, 5), cons: cons.slice(0, 5) };
+}
 
   const e = parseDate(r.contractExpiry);
   const rd = parseDate(r.reportDate);
@@ -232,4 +274,14 @@ export function pointText(p: NotePoint): string {
   const l = pointLabel(p);
   if (l && p.text) return `${l} - ${p.text}`;
   return l || p.text;
+}
+
+
+// Turns older saved pros and cons (plain text) into items, and leaves new items as they are.
+export function toProItems(v: unknown): ProItem[] {
+  if (Array.isArray(v)) return v as ProItem[];
+  if (typeof v === "string") {
+    return v.split("\n").map((l) => l.replace(/^\u2022\s*/, "").trim()).filter(Boolean).map((t) => ({ id: newId(), cat: "Other", text: t }));
+  }
+  return [];
 }
