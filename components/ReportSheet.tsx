@@ -7,7 +7,8 @@ import type { Layout, Report, Theme, ViewMode } from "../lib/types";
 import { FORMATIONS, GRADES, GRADE_COLORS, LEVELS, PROFILES, RADARS } from "../lib/data";
 import { ageText, clamp, contractText, flagUrl, fmtDate, proxied, quarterOf, salaryText, toNum, validUrl } from "../lib/utils";
 import { TM_LOGO } from "../lib/assets";
-import { BulletText, FitArea, NoteBox } from "./Bullets";
+import { FitArea, NoteBox } from "./Bullets";
+import ProView from "./ProView";
 import { FootIcon, Pitch, QuarterBar, Radar } from "./Charts";
 
 interface SheetProps { report: Report; mode: ViewMode; theme: Theme; orientation?: Layout; onChange?: (patch: Partial<Report>) => void; onSuggest?: () => void; suggesting?: boolean; }
@@ -253,11 +254,11 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
       <div className="pc-body">
         <div className="pc-half">
           <div className="pc-title pro">Pros</div>
-          <BulletText value={report.pros} onChange={(v) => set({ pros: v })} edit={edit} label="Pros" />
+          <ProView items={report.pros} tone="pro" />
         </div>
         <div className="pc-half cons">
           <div className="pc-title con">Cons</div>
-          <BulletText value={report.cons} onChange={(v) => set({ cons: v })} edit={edit} label="Cons" />
+          <ProView items={report.cons} tone="con" />
         </div>
       </div>
     </div>
