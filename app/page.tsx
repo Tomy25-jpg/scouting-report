@@ -5,8 +5,8 @@ import { Download, Share2, Trash2 } from "lucide-react";
 import ReportSheet from "../components/ReportSheet";
 import ControlPanel from "../components/ControlPanel";
 import { FORMATIONS, LEVELS, RADARS, blankReport, sampleReport } from "../lib/data";
-import type { FileKind, Layout, NotePoint, PitchState, Report, Theme, ViewMode } from "../lib/types";
-import { ageText, contractText, fileBase, localSuggest, pointText, salaryText, toPoints } from "../lib/utils";
+import type { FileKind, Layout, NotePoint, PitchState, ProItem, Report, Theme, ViewMode } from "../lib/types";
+import { ageText, contractText, fileBase, localSuggest, newId, pointText, salaryText, toPoints, toProItems } from "../lib/utils";
 import { buildFile, saveFile, shareFile } from "../lib/export";
 
 const KEY = "scouting-report-v1";
@@ -17,6 +17,9 @@ function todayISO(): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+function toItems(a: { cat?: string; text?: string }[] | undefined): ProItem[] {
+  return (a || []).map((x) => ({ id: newId(), cat: x.cat || "Other", text: x.text || "" }));
+}
 function mergeReport(saved: Partial<Report>): Report {
   const base = sampleReport();
   const raw = saved as Record<string, unknown>;
@@ -28,6 +31,8 @@ function mergeReport(saved: Partial<Report>): Report {
     tactical: pick("tactical", base.tactical),
     social: pick("social", base.social),
     physical: pick("physical", base.physical),
+    pros: raw.pros === undefined ? base.pros : toProItems(raw.pros),
+    cons: raw.cons === undefined ? base.cons : toProItems(raw.cons),
     ratings: { ...base.ratings, ...(saved.ratings || {}) },
     pitchIn: saved.pitchIn || base.pitchIn,
     pitchOut: saved.pitchOut || base.pitchOut
@@ -149,7 +154,7 @@ export default function Page() {
       });
       if (res.ok) {
         const j = await res.json();
-        patch({ pros: j.pros, cons: j.cons });
+        patch({ pros: toItems(j.pros), cons: toItems(j.cons) });
         setMsg("Key pros and cons suggested by Claude from the whole report. Edit anything you like.");
         done = true;
       }
