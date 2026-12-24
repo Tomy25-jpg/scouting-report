@@ -1,0 +1,11 @@
+/* pros and cons with category icons */
+.pci { display: flex; gap: 4px; align-items: flex-start; margin-bottom: 2px; }
+.pci-ico { flex: 0 0 auto; display: flex; margin-top: 0.08em; }
+.pci-ico svg { width: 1.15em; height: 1.15em; }
+.pci-ico.pro { color: var(--text-success); }
+.pci-ico.con { color: var(--text-danger); }
+
+/* the pros and cons editor in the editing panel */
+.pc-row { display: grid; grid-template-columns: 1fr 34px; gap: 6px; }
+.pc-row select, .pc-row input { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid #c9c5bd; border-radius: 8px; background: #fff; width: 100%; min-width: 0; }
+.pc-row .pt-text { grid-column: 1 / -1; }
