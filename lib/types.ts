@@ -6,6 +6,7 @@ export type Layout = "portrait" | "landscape";
 
 export interface PitchState { formation: string; marks: Record<string, number[]>; }
 export interface NotePoint { id: string; attr: string; rating: string; text: string; }
+export interface ProItem { id: string; cat: string; text: string; }
 
 export interface Report {
   name: string;
@@ -38,9 +39,9 @@ export interface Report {
   tactical: NotePoint[];
   social: NotePoint[];
   physical: NotePoint[];
-  aiContext: string;
-  pros: string;
-  cons: string;
+  aiContext: string;  
+  pros: ProItem[];
+  cons: ProItem[];
   ratings: Record<string, string[]>;
   pitchIn: PitchState;
   pitchOut: PitchState;
