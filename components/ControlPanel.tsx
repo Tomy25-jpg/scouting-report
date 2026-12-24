@@ -6,6 +6,7 @@ import type { Interval, Report } from "../lib/types";
 import { COUNTRIES, CURRENCIES, PALETTE, RADARS } from "../lib/data";
 import { fileToDataUrl } from "../lib/utils";
 import NotesEditor from "./NotesEditor";
+import ProsConsEditor from "./ProsConsEditor";
 
 interface PanelProps { report: Report; onChange: (patch: Partial<Report>) => void; }
 interface ImageFieldProps { label: string; value: string; onChange: (v: string) => void; max: number; }
@@ -91,6 +92,7 @@ export default function ControlPanel({ report, onChange }: PanelProps) {
       </div>
 
       <NotesEditor report={report} onChange={onChange} />
+      <ProsConsEditor report={report} onChange={onChange} />
       <div className="rate-head">
         <b>Attribute ratings</b>
         <span>Rate each from 0 to 10. 0 is the lowest competition level at the club and 10 is the highest. The technical or tactical and mental or psychological attribute names are placeholders until you send your real lists.</span>
