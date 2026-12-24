@@ -28,7 +28,7 @@ function fitText(el: HTMLElement, max: number) {
   el.style.fontSize = lo + "px";
 }
 
-function useFit(ref: RefObject<HTMLElement | null>, max: number, deps: unknown[]) {
+export function useFit(ref: RefObject<HTMLElement | null>, max: number, deps: unknown[]) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
