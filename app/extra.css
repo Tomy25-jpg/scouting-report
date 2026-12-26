@@ -9,3 +9,25 @@
 .pc-row { display: grid; grid-template-columns: 1fr 34px; gap: 6px; }
 .pc-row select, .pc-row input { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid #c9c5bd; border-radius: 8px; background: #fff; width: 100%; min-width: 0; }
 .pc-row .pt-text { grid-column: 1 / -1; }
+
+/* ---------- display fixes ---------- */
+
+/* Issue 2: the photo column is 4px narrower, so the Transfermarkt logo under it is never clipped */
+.sheet .photo-col { flex: 0 0 76px; }
+.sheet .photo { width: 76px; }
+.sheet .links { margin-top: 4px; }
+
+/* Issue 3: the formation label gets a solid background, so the pitch lines don't run through it */
+.fm-label { background: var(--bg-neutral); padding: 0 2px; border-radius: 2px; line-height: 1.25; font-size: 7.5px; }
+
+/* Issue 4: the two feet sit in the middle of the foot ability box */
+.sheet .feet { align-items: center; }
+
+/* Issue 1: landscape top block. Slimmer side boxes give the info column room, so the date of birth and contract fit on one line each and the salary line shows */
+.sheet.land .l-top { flex: 0 0 152px; }
+.sheet.land .foot-box { flex: 0 0 84px; }
+.sheet.land .l-model { flex: 0 0 112px; }
+.sheet.land.no-radars .l-right { flex: 0 0 200px; }
+.sheet.land .qbadge { margin-left: 24px; }
+.sheet.land .info-col .irow:nth-child(5) > span:not([class]),
+.sheet.land .info-col .irow:nth-child(6) > span:not([class]) { white-space: nowrap; }
