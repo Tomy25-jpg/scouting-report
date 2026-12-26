@@ -252,11 +252,11 @@ const ReportSheet = forwardRef<HTMLDivElement, SheetProps>(function ReportSheet(
         ) : null}
       </div>
       <div className="pc-body">
-        <div className="pc-half">
+        <div className="pc-half" style={{ flex: Math.max(1, report.pros.length) + " 1 0px" }}>
           <div className="pc-title pro">Pros</div>
           <ProView items={report.pros} tone="pro" />
         </div>
-        <div className="pc-half cons">
+        <div className="pc-half cons" style={{ flex: Math.max(1, report.cons.length) + " 1 0px" }}>
           <div className="pc-title con">Cons</div>
           <ProView items={report.cons} tone="con" />
         </div>
